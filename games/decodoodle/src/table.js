@@ -1,5 +1,5 @@
 import { startMatch, sendToAllHands } from '@juxhouse/tardi-core/table'
-import { applyPicturePhoneStyle, PICTURE_PHONE_STYLES } from './visual-styles.js'
+import { TABLE_STYLES } from './table-styles.js'
 import { frameDrawing } from './paper-elements.js'
 import { assetUrl } from './asset-url.js'
 
@@ -31,9 +31,8 @@ import { assetUrl } from './asset-url.js'
   var readyRow = document.createElement('div')
   var logo = document.createElement('img')
 
-  style.textContent = PICTURE_PHONE_STYLES
-  document.head.append(style)
-  applyPicturePhoneStyle()
+  style.textContent = TABLE_STYLES
+  document.head.appendChild(style)
 
   root.className = 'broken-picture-phone-table'
   root.setAttribute('data-phase', 'starting')
@@ -43,34 +42,25 @@ import { assetUrl } from './asset-url.js'
   timer.setAttribute('aria-label', 'Time remaining')
   timer.hidden = true
 
-  root.style.boxSizing = 'border-box'
-  root.style.display = 'flex'
-  root.style.flexDirection = 'column'
-  root.style.alignItems = 'center'
-  root.style.justifyContent = 'center'
-  root.style.gap = '3vmin'
-  root.style.width = '100%'
-  root.style.height = '100%'
-  root.style.padding = '4vmin'
-  root.style.textAlign = 'center'
-  root.style.overflow = 'hidden'
-
-  title.style.margin = '0'
-  title.style.fontSize = '8vmin'
   logo.className = 'broken-picture-phone-logo broken-picture-phone-table-logo'
   logo.src = assetUrl('assets/decodoodle-logo.png')
   logo.alt = 'DecoDoodle'
   title.hidden = true
   readyRow.hidden = true
   readyRow.className = 'broken-picture-phone-ready-row'
-  readyRow.append(status, timer)
+  readyRow.appendChild(status)
+  readyRow.appendChild(timer)
 
-  status.style.margin = '0'
-  status.style.fontSize = '4vmin'
-  status.style.color = '#cbd5e1'
+  showRound()
+  document.body.textContent = ''
+  document.body.appendChild(root)
 
-  root.append(logo, title, readyRow)
-  document.body.replaceChildren(root)
+  function showRound() {
+    root.textContent = ''
+    root.appendChild(logo)
+    root.appendChild(title)
+    root.appendChild(readyRow)
+  }
 
   startMatch({
     onMessage: handleMessage,
@@ -204,10 +194,7 @@ import { assetUrl } from './asset-url.js'
     }
 
     stopResultAnimation()
-    root.style.alignItems = 'center'
-    root.style.justifyContent = 'center'
-    root.style.overflow = 'hidden'
-    root.replaceChildren(logo, title, readyRow)
+    showRound()
     title.hidden = false
     readyRow.hidden = false
     timer.hidden = !phaseDeadline
@@ -263,13 +250,12 @@ import { assetUrl } from './asset-url.js'
 
     var card = createTimelineCard(line, visibleEntryCount)
 
-    root.style.alignItems = 'center'
-    root.style.justifyContent = 'center'
-    root.style.overflow = 'hidden'
-    root.replaceChildren(card)
+    root.textContent = ''
+    root.appendChild(card)
   }
 
   function animateTimelineLayout(item, previousBounds) {
+    if (!item.animate) return
     var nextBounds = item.getBoundingClientRect()
     var offsetX = previousBounds.left - nextBounds.left
     var offsetY = previousBounds.top - nextBounds.top
@@ -300,49 +286,24 @@ import { assetUrl } from './asset-url.js'
     header.className = 'broken-picture-phone-panel-title'
     entries.className = 'broken-picture-phone-entries'
 
-    card.style.boxSizing = 'border-box'
-    card.style.display = 'flex'
-    card.style.flexDirection = 'column'
-    card.style.gap = '1.4vmin'
-    card.style.padding = '2vmin'
-    card.style.width = 'min(92vw, 980px)'
-    card.style.maxHeight = '78vh'
-    card.style.border = '2px solid #334155'
-    card.style.borderRadius = '8px'
-    card.style.background = '#0f172a'
-    card.style.textAlign = 'left'
-    card.style.overflow = 'hidden'
-
-    header.style.margin = '0'
-    header.style.color = '#f8fafc'
-    header.style.fontSize = '2.8vmin'
     header.textContent = formatEntryLabel(line.entries[0], 0)
-
-    entries.style.display = 'grid'
-    entries.style.gap = '1.2vmin'
-    entries.style.flex = '1 1 auto'
-    entries.style.minHeight = '0'
-    entries.style.overflowX = 'hidden'
-    entries.style.overflowY = 'hidden'
-    entries.style.pointerEvents = 'none'
 
     appendTimelineEntries(entries, line, visibleEntryCount)
 
-    card.append(header, entries, logo)
+    card.appendChild(header)
+    card.appendChild(entries)
+    card.appendChild(logo)
     return card
   }
 
   function appendTimelineEntries(entries, line, visibleEntryCount) {
-    var entryRows = []
     var index
 
     for (index = 0; index < line.entries.length && index < visibleEntryCount; index += 1) {
       if (index >= entries.children.length) {
-        entries.append(createEntryNode(line.entries[index], index))
+        entries.appendChild(createEntryNode(line.entries[index], index))
       }
-      entryRows.push('max-content')
     }
-    entries.style.gridTemplateRows = entryRows.join(' ')
     var newestEntry = entries.lastElementChild
     if (newestEntry) {
       var revealNewestEntry = function () {
@@ -364,15 +325,6 @@ import { assetUrl } from './asset-url.js'
     wrap.setAttribute('data-entry-type', entry.type)
     label.className = 'broken-picture-phone-entry-label'
 
-    wrap.style.display = 'flex'
-    wrap.style.flexDirection = 'column'
-    wrap.style.gap = '.6vmin'
-    wrap.style.animation = 'brokenPicturePhoneReveal .8s cubic-bezier(.22, 1, .36, 1)'
-
-    label.style.margin = '0'
-    label.style.color = '#94a3b8'
-    label.style.fontSize = '1.8vmin'
-    label.style.fontWeight = 'bold'
     label.textContent = formatEntryLabel(entry, entryIndex)
 
     if (entry.type === 'drawing') {
@@ -380,34 +332,15 @@ import { assetUrl } from './asset-url.js'
       value.alt = 'Timeline drawing'
       value.src = entry.image
       value.className = 'broken-picture-phone-entry-image'
-      value.style.display = 'block'
-      value.style.width = '100%'
-      value.style.maxHeight = '38vh'
-      value.style.objectFit = 'contain'
-      value.style.border = '2px solid #475569'
-      value.style.borderRadius = '8px'
-      value.style.background = '#ffffff'
       value = frameDrawing(value)
     } else {
       value = document.createElement('p')
       value.textContent = entry.text
       value.className = 'broken-picture-phone-entry-text'
-      value.style.margin = '0'
-      value.style.padding = '1.2vmin'
-      value.style.border = '2px solid #475569'
-      value.style.borderRadius = '8px'
-      value.style.background = '#020617'
-      value.style.color = '#f8fafc'
-      value.style.fontSize = '2.4vmin'
-      value.style.lineHeight = '1.25'
-      value.style.overflowWrap = 'anywhere'
     }
 
-    if (entryIndex === 0) {
-      wrap.append(value)
-    } else {
-      wrap.append(label, value)
-    }
+    if (entryIndex > 0) wrap.appendChild(label)
+    wrap.appendChild(value)
     return wrap
   }
 
