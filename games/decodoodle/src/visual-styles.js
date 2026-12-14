@@ -1,15 +1,8 @@
 import { assetUrl } from './asset-url.js'
+import { FONT_FACE } from './font.js'
 import { PAPER_UI_STYLES } from './paper-ui-styles.js'
 
-export var PICTURE_PHONE_STYLES = `
-  @font-face {
-    font-family: "Lilita One";
-    src: url("assets/lilita-one-regular.ttf") format("truetype");
-    font-display: swap;
-    font-style: normal;
-    font-weight: 400;
-  }
-
+export var PICTURE_PHONE_STYLES = FONT_FACE + `
   :root {
     /* Same viewport-relative root as the other games, so rem-based type and
        spacing scale with the 16:9 frame instead of freezing at 16px. */

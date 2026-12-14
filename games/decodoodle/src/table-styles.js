@@ -1,4 +1,5 @@
 import { assetUrl } from './asset-url.js'
+import { FONT_FACE } from './font.js'
 
 // Only the phone can load the modern layout rules in visual-styles.js.
 var paper = 'url("' + assetUrl('assets/reference-origami-white-paper.jpg') + '")'
@@ -8,7 +9,7 @@ var notebook = 'linear-gradient(rgba(72,185,205,.15) 1px, transparent 1px),' +
   'linear-gradient(rgba(255,255,255,.66), rgba(255,255,255,.66)), ' + paper
 
 export var TABLE_STYLES = [
-  '@font-face { font-family: "Lilita One"; src: url("' + assetUrl('assets/lilita-one-regular.ttf') + '"); }',
+  FONT_FACE,
   '* { box-sizing: border-box; }',
   'html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }',
   'html { font-size: calc(6px + 1.2vmin); }',
