@@ -27,6 +27,8 @@ The preview is served only by the dev server and is excluded from `dist/`.
 
 ## Paper UI comparison
 
+The review-only textures `reference-origami-white-paper.jpg` and `reference-origami-tissue.jpg` come from [Nintendo's Paper Mario page](https://www.nintendo.com/au/games/nintendo-switch/paper-mario-the-origami-king/). Keep them in this preview directory because they are not cleared for distribution with the game.
+
 Open [the paper workshop](http://localhost:3142/dev/ui-comparison.html) to compare
 nine groups of current and proposed elements. Choose individual variants or use
 the bulk buttons. Choices are saved in this browser and shown at the bottom;

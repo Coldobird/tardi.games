@@ -1,11 +1,8 @@
 # Texture sources
 
-## Review-only Paper Mario reference
+## Paper
 
-The following background textures are copied from Nintendo's official [Paper Mario: The Origami King page](https://www.nintendo.com/au/games/nintendo-switch/paper-mario-the-origami-king/) for the current visual prototype. They are not cleared for production use and should be replaced or separately licensed before shipping.
-
-- `reference-origami-white-paper.jpg`
-- `reference-origami-tissue.jpg`
+`paper.svg` uses procedural grain and translucent folds drawn for DecoDoodle.
 
 ## Font
 

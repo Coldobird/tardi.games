@@ -1,3 +1,4 @@
+import { createTimerAlert, TIMER_STYLES } from './timer-alert.js'
 import { startMatch, sendToAllHands } from '@juxhouse/tardi-core/table'
 import { TABLE_STYLES } from './table-styles.js'
 import { frameDrawing } from './paper-elements.js'
@@ -28,10 +29,12 @@ import { assetUrl } from './asset-url.js'
   var title = document.createElement('h1')
   var status = document.createElement('p')
   var timer = document.createElement('p')
+  var updateAlert = createTimerAlert(timer)
   var readyRow = document.createElement('div')
   var logo = document.createElement('img')
+  var waitingCat = document.createElement('img')
 
-  style.textContent = TABLE_STYLES
+  style.textContent = TABLE_STYLES + TIMER_STYLES
   document.head.appendChild(style)
 
   root.className = 'broken-picture-phone-table'
@@ -45,6 +48,10 @@ import { assetUrl } from './asset-url.js'
   logo.className = 'broken-picture-phone-logo broken-picture-phone-table-logo'
   logo.src = assetUrl('assets/decodoodle-logo.png')
   logo.alt = 'DecoDoodle'
+  waitingCat.className = 'broken-picture-phone-waiting-cat'
+  waitingCat.src = assetUrl('assets/waiting-cat.svg')
+  waitingCat.alt = ''
+  waitingCat.setAttribute('aria-hidden', 'true')
   title.hidden = true
   readyRow.hidden = true
   readyRow.className = 'broken-picture-phone-ready-row'
@@ -58,6 +65,9 @@ import { assetUrl } from './asset-url.js'
   function showRound() {
     root.textContent = ''
     root.appendChild(logo)
+    if (phase === 'waiting_for_players') {
+      root.appendChild(waitingCat)
+    }
     root.appendChild(title)
     root.appendChild(readyRow)
   }
@@ -198,12 +208,14 @@ import { assetUrl } from './asset-url.js'
     title.hidden = false
     readyRow.hidden = false
     timer.hidden = !phaseDeadline
-    timer.textContent = formatRemainingTime(getRemainingSeconds())
+    var seconds = getRemainingSeconds()
+    timer.textContent = formatRemainingTime(seconds)
+    updateAlert(phaseDeadline, seconds)
     title.textContent = phase === 'waiting_for_players' ? 'Waiting for players' :
       'Round ' + (completedTransformCount + 1) + ' · ' + phase.charAt(0).toUpperCase() + phase.slice(1)
 
     if (latestPlayers.length < 2) {
-      status.textContent = 'Waiting for another player to join.'
+      status.textContent = 'The game starts when another player joins.'
       return
     }
 

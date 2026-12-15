@@ -1,3 +1,4 @@
+import { createTimerAlert, TIMER_STYLES } from './timer-alert.js'
 import { joinMatch, sendToTable } from '@juxhouse/tardi-core/hand'
 import { applyPicturePhoneStyle, PICTURE_PHONE_STYLES } from './visual-styles.js'
 import { assetUrl } from './asset-url.js'
@@ -14,21 +15,22 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
   var sendButton = document.createElement('button')
   var status = document.createElement('p')
   var timer = document.createElement('p')
+  var updateAlert = createTimerAlert(timer)
   var header = document.createElement('header')
+  var brand = document.createElement('img')
   var writingPaper = wrapRuledInput(textarea)
   var latestPhase = ''
   var latestHasSubmittedIdea = false
   var latestHasSubmittedDrawing = false
   var latestHasSubmittedGuess = false
   var latestReceivedDrawing = ''
-  var latestCanRestart = false
+  var restartButton = document.createElement('button')
   var latestPlayers = []
-  var resultTimelineIndex = 0
   var phaseDeadline = 0
   var drawingView = null
   var drawingColorOptions = ['#0f172a', '#ef4444', '#f97316', '#eab308', '#22c55e', '#38bdf8', '#3b82f6', '#8b5cf6', '#ec4899', '#ffffff']
 
-  style.textContent = PICTURE_PHONE_STYLES
+  style.textContent = PICTURE_PHONE_STYLES + TIMER_STYLES
   document.head.append(style)
   applyPicturePhoneStyle()
 
@@ -60,7 +62,10 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
   timer.className = 'broken-picture-phone-timer'
   timer.setAttribute('aria-label', 'Time remaining')
   timer.hidden = true
-  header.append(timer)
+  brand.src = assetUrl('assets/decodoodle-logo.png')
+  brand.alt = 'DecoDoodle'
+  brand.className = 'broken-picture-phone-brand'
+  header.append(timer, brand)
 
   textarea.oninput = handleIdeaInput
   textarea.onkeydown = handleIdeaKeydown
@@ -69,7 +74,7 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
   textarea.setAttribute('enterkeyhint', 'send')
 
   updateCharacterCount()
-  root.append(header, label, writingPaper, ideaCharacterCount, sendButton)
+  renderConnectingStage()
   document.body.replaceChildren(root)
 
   syncViewportLayout()
@@ -84,6 +89,20 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
 
   window.setInterval(updateTimer, 250)
 
+  function renderConnectingStage() {
+    var connecting = document.createElement('section')
+    var message = document.createElement('p')
+    connecting.className = 'broken-picture-phone-connecting'
+    connecting.setAttribute('role', 'status')
+    message.textContent = 'Connecting to the table…'
+    connecting.append(brand.cloneNode(), message)
+    root.classList.remove('broken-picture-phone-hand-results')
+    root.setAttribute('data-phase', 'connecting')
+    root.replaceChildren(connecting)
+    drawingView = null
+    latestPhase = 'connecting'
+  }
+
   function handleStateChange(state) {
     var tableState = state.messageFromTable
     var playerState
@@ -93,9 +112,7 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     if (!tableState) {
       phaseDeadline = 0
       updateTimer()
-      textarea.disabled = true
-      sendButton.disabled = true
-      status.textContent = 'Connecting to the table...'
+      if (latestPhase !== 'connecting') renderConnectingStage()
       return
     }
 
@@ -116,7 +133,6 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
       latestHasSubmittedIdea = false
       latestHasSubmittedDrawing = playerState.hasSubmittedDrawing
       latestHasSubmittedGuess = false
-      latestCanRestart = false
       return
     }
 
@@ -133,27 +149,27 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
       latestHasSubmittedGuess = playerState.hasSubmittedGuess
       latestHasSubmittedDrawing = false
       latestReceivedDrawing = playerState.receivedDrawing
-      latestCanRestart = false
       return
     }
 
     if (playerState.phase === 'results') {
-      if (latestPhase !== playerState.phase || latestCanRestart !== !!tableState.canRestart) {
-        if (latestPhase !== playerState.phase) {
-          resultTimelineIndex = 0
-        }
-        renderResultsStage(tableState.results || [], !!tableState.canRestart)
-      }
+      if (latestPhase !== playerState.phase) renderResultsStage(tableState.results || [])
+      restartButton.hidden = !tableState.canRestart
       latestPhase = playerState.phase
       latestHasSubmittedIdea = false
       latestHasSubmittedDrawing = false
       latestHasSubmittedGuess = false
       latestReceivedDrawing = ''
-      latestCanRestart = !!tableState.canRestart
       return
     }
 
-    if (latestPhase === 'drawing' || latestPhase === 'guessing' || latestPhase === 'results') {
+    if (playerState.phase === 'waiting_for_players') {
+      if (latestPhase !== playerState.phase) renderWaitingStage()
+      latestPhase = playerState.phase
+      return
+    }
+
+    if (latestPhase !== playerState.phase) {
       textarea.value = ''
       updateCharacterCount()
       drawingView = null
@@ -167,13 +183,12 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     writingPaper.classList.toggle('broken-picture-phone-ruled-paper-sent', latestHasSubmittedIdea)
     sendButton.textContent = latestHasSubmittedIdea ? 'Change Idea' : 'Send Idea'
     sendButton.disabled = playerState.phase !== 'writing'
-    status.textContent = getStatusText(playerState)
+    status.textContent = latestHasSubmittedIdea ? '✓ Sent' : ''
     status.classList.toggle('broken-picture-phone-status-sent', latestHasSubmittedIdea)
     latestPhase = playerState.phase
     latestHasSubmittedDrawing = false
     latestHasSubmittedGuess = false
     latestReceivedDrawing = ''
-    latestCanRestart = false
     updateSendButton()
   }
 
@@ -256,16 +271,25 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     ideaCharacterCount.hidden = textarea.value.length <= IDEA_CHARACTER_COUNT_START
   }
 
-  function getStatusText(playerState) {
-    if (playerState.phase === 'waiting_for_players') {
-      return 'Waiting for another player to join.'
-    }
+  function renderWaitingStage() {
+    var waiting = document.createElement('section')
+    var logo = document.createElement('img')
+    var doodle = document.createElement('img')
+    var title = document.createElement('h1')
+    var hint = document.createElement('p')
 
-    if (playerState.hasSubmitted) {
-      return '✓ Sent'
-    }
-
-    return ''
+    waiting.className = 'broken-picture-phone-waiting'
+    waiting.setAttribute('role', 'status')
+    logo.src = assetUrl('assets/decodoodle-logo.png')
+    logo.alt = 'DecoDoodle'
+    doodle.src = assetUrl('assets/waiting-cat.svg')
+    doodle.alt = ''
+    title.textContent = 'Waiting for players'
+    hint.textContent = 'The game starts when another player joins.'
+    waiting.append(logo, doodle, title, hint)
+    drawingView = null
+    root.classList.remove('broken-picture-phone-hand-results')
+    root.replaceChildren(waiting)
   }
 
   function renderDrawingStage(playerState) {
@@ -394,9 +418,10 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     resumeButton.className = 'broken-picture-phone-button broken-picture-phone-resume-button broken-picture-phone-hidden'
     resumeButton.textContent = 'Resume Drawing'
     controls.className = 'broken-picture-phone-controls'
-    controls.append(drawingSendButton, resumeButton)
+    controls.append(drawingStatus, drawingSendButton, resumeButton)
 
-    drawingStatus.className = 'broken-picture-phone-status'
+    drawingStatus.className = 'broken-picture-phone-sent-note'
+    drawingStatus.hidden = true
     drawingStatus.setAttribute('aria-live', 'polite')
 
     root.replaceChildren(header, promptBlock, drawingSurface, controls)
@@ -411,7 +436,6 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     drawingView = {
       idea: playerState.receivedIdea,
       canvas: canvas,
-      clearButton: clearButton,
       sendButton: drawingSendButton,
       resumeButton: resumeButton,
       status: drawingStatus,
@@ -938,12 +962,12 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     root.replaceChildren(header, guessLabel, frameDrawing(drawingImage), wrapRuledInput(guessTextarea), guessButton, guessStatus)
   }
 
-  function renderResultsStage(results, canRestart) {
+  function renderResultsStage(results) {
     var result = document.createElement('section')
     var resultStatus = document.createElement('p')
     var carousel = document.createElement('div')
     var timelinePosition = document.createElement('p')
-    var restartButton = document.createElement('button')
+    var navigation = document.createElement('nav')
 
     drawingView = null
     phaseDeadline = 0
@@ -975,40 +999,56 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
       })
       timelinePosition.className = 'broken-picture-phone-result-position'
       timelinePosition.setAttribute('aria-live', 'polite')
-      timelinePosition.textContent = (resultTimelineIndex + 1) + ' / ' + results.length
-      carousel.addEventListener('scroll', function () {
+      navigation.className = 'broken-picture-phone-result-navigation'
+      navigation.setAttribute('aria-label', 'Browse timelines')
+      var previous = createTimelineButton('Previous timeline', -1)
+      var next = createTimelineButton('Next timeline', 1)
+      navigation.append(previous, timelinePosition, next)
+      result.append(navigation, carousel)
+
+      function createTimelineButton(label, direction) {
+        var button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'broken-picture-phone-result-navigation-button'
+        button.setAttribute('aria-label', label)
+        button.onclick = function () { carousel.scrollBy({ left: direction * cardStride() }) }
+        return button
+      }
+
+      function cardStride() {
         var cards = carousel.children
-        var stride = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : carousel.clientWidth
-        resultTimelineIndex = Math.min(results.length - 1, Math.max(0, Math.round(carousel.scrollLeft / stride)))
-        timelinePosition.textContent = (resultTimelineIndex + 1) + ' / ' + results.length
+        return cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : carousel.clientWidth
+      }
+
+      function showPosition(index) {
+        previous.disabled = index === 0
+        next.disabled = index === results.length - 1
+        var position = 'Timeline ' + (index + 1) + ' of ' + results.length
+        if (timelinePosition.textContent !== position) timelinePosition.textContent = position
+      }
+
+      showPosition(0)
+      carousel.addEventListener('scroll', function () {
+        var index = Math.round(carousel.scrollLeft / cardStride())
+        showPosition(Math.min(results.length - 1, Math.max(0, index)))
       })
       carousel.addEventListener('keydown', function (event) {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
         event.preventDefault()
-        var cards = carousel.children
-        var stride = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : carousel.clientWidth
-        carousel.scrollBy({ left: event.key === 'ArrowRight' ? stride : -stride, behavior: 'smooth' })
-      })
-      result.append(carousel, timelinePosition)
-      window.requestAnimationFrame(function () {
-        var cards = carousel.children
-        if (cards.length > 1) carousel.scrollLeft = resultTimelineIndex * (cards[1].offsetLeft - cards[0].offsetLeft)
+        if (event.key === 'ArrowRight') next.click()
+        else previous.click()
       })
     }
 
-    if (canRestart) {
-      restartButton.type = 'button'
-      restartButton.className = 'broken-picture-phone-button broken-picture-phone-restart-button'
-      restartButton.textContent = 'Restart Game'
-      restartButton.onclick = function () {
-        restartButton.disabled = true
-        sendToTable({
-          type: 'restart_game',
-        })
-      }
-      result.append(restartButton)
+    restartButton.type = 'button'
+    restartButton.disabled = false
+    restartButton.className = 'broken-picture-phone-button broken-picture-phone-restart-button'
+    restartButton.textContent = 'Restart Game'
+    restartButton.onclick = function () {
+      restartButton.disabled = true
+      sendToTable({ type: 'restart_game' })
     }
-
+    result.append(restartButton)
     root.replaceChildren(result)
   }
 
@@ -1069,20 +1109,22 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     }
 
     drawingView.setIsSubmitted(isReady)
+    drawingView.drawingPanel.hidden = isReady
+    drawingView.status.hidden = !isReady
+    drawingView.drawingSurface.classList.toggle('broken-picture-phone-submitted', isReady)
+    window.requestAnimationFrame(syncDrawingCanvasSize)
 
     if (isReady) {
       drawingView.canvas.className = 'broken-picture-phone-canvas broken-picture-phone-canvas-ready'
-      drawingView.clearButton.className = 'broken-picture-phone-button broken-picture-phone-button-secondary broken-picture-phone-hidden'
       drawingView.sendButton.className = 'broken-picture-phone-button broken-picture-phone-hidden'
       drawingView.resumeButton.className = 'broken-picture-phone-button broken-picture-phone-resume-button'
       setDrawingToolsDisabled(true)
       drawingView.resumeButton.disabled = false
-      drawingView.status.textContent = 'Drawing ready. Resume if you want to change it.'
+      drawingView.status.textContent = '✓ Drawing sent'
       return
     }
 
     drawingView.canvas.className = 'broken-picture-phone-canvas'
-    drawingView.clearButton.className = 'broken-picture-phone-button broken-picture-phone-button-secondary'
     drawingView.sendButton.className = 'broken-picture-phone-button'
     drawingView.sendButton.disabled = !drawingView.getHasDrawn()
     drawingView.resumeButton.className = 'broken-picture-phone-button broken-picture-phone-resume-button broken-picture-phone-hidden'
@@ -1124,6 +1166,7 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
 
     timer.hidden = false
     timer.textContent = minutes + ':' + (remainingSeconds < 10 ? '0' : '') + remainingSeconds
+    updateAlert(phaseDeadline, seconds)
     submitDrawingAtDeadline(seconds)
   }
 
@@ -1178,10 +1221,12 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     availableWidth = drawingView.drawingSurface.clientWidth
     availableHeight = drawingView.drawingSurface.clientHeight
 
-    if (root.getAttribute('data-viewport-layout') === 'short') {
-      availableWidth -= drawingView.drawingPanel.offsetWidth + gap
-    } else {
-      availableHeight -= drawingView.drawingPanel.offsetHeight + gap
+    if (!drawingView.getIsSubmitted()) {
+      if (root.getAttribute('data-viewport-layout') === 'short') {
+        availableWidth -= drawingView.drawingPanel.offsetWidth + gap
+      } else {
+        availableHeight -= drawingView.drawingPanel.offsetHeight + gap
+      }
     }
 
     size = Math.max(1, Math.floor(Math.min(availableWidth, availableHeight)))

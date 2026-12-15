@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-1 0 300 166">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #eyes { transform-origin: 150px 91px; animation: blink 4s infinite; }
+      #sparkles { transform-origin: center; animation: glint 2s ease-in-out infinite alternate; }
+    }
+    @keyframes blink { 0%, 45%, 50%, 100% { transform: scaleY(1) } 47% { transform: scaleY(.08) } }
+    @keyframes glint { to { transform: translateY(-5px) rotate(2deg) } }
+  </style>
+  <defs>
+    <path id="cat-shape" d="M79 139q-12-9-6-21l-5-7 4-6-3-12 6-15-1-13 5-26-1-6 5-17q2-6 8 0l12 12 5 2 15 16 12-2 4 2 18-4 6 3 13-1 16-11 5-1 10-7q7-3 12 2l16 25-15-3 4 17-1 8 7 17-3 11 6 8-4 6 3 9-13 16-26 3-12-2-19 2-14-2-22 3-18-4Z"/>
+    <clipPath id="cat-clip"><use xlink:href="#cat-shape"/></clipPath>
+  </defs>
+
+  <g id="sparkles" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#ffbf37" stroke="#172663" stroke-width="3" d="M42 49Q45 64 58 69Q44 73 42 88Q39 74 25 70Q39 67 42 49Z"/>
+    <path fill="#ffbf37" stroke="#172663" stroke-width="2.5" d="M260 75Q263 87 273 91Q261 95 260 107Q257 95 247 92Q257 89 260 75Z"/>
+    <path fill="none" stroke="#172663" stroke-width="4" d="m242 47 9-11m-4 23 14-3M54 111l-12-4m191-30 8-5M72 49l-7-7"/>
+  </g>
+
+  <!-- The slightly lopsided head is filled like a child's crayon drawing. -->
+  <use xlink:href="#cat-shape" fill="#ffb63b" stroke="#172663" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g clip-path="url(#cat-clip)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#f58b24" stroke-width="5" opacity=".62" d="M82 75q12-15 26-8t17-3m-39 25q15-12 28-2t20-5m-42 31q13-13 28-5t17-4m-24 30q10-10 20-5m13-65q12-11 24-2t18-6m-38 29q13-12 25-4t19-6m-39 31q13-11 27-4t17-5m-22 29q9-9 19-5m24-75q11-11 23-2t19-8m-42 31q11-10 23-4t17-7m-38 31q13-12 25-4t15-6m-25 30q8-8 17-6"/>
+    <path stroke="#ffd866" stroke-width="3.5" opacity=".9" d="M91 57q9-7 16-2m-22 52q9-8 15-4m33-47q8-7 14-2m-21 70q8-8 15-4m35-58q8-8 15-3m-5 47q7-7 13-3m-97 8 5-4m103-43 5-5"/>
+    <path stroke="#fff7db" stroke-width="3" opacity=".95" d="M97 73q5-5 9-3m-14 46q5-6 9-4m40-54q5-5 9-2m-12 66q5-6 10-3m34-56q5-5 9-3m-7 48q4-4 8-3"/>
+  </g>
+
+  <!-- One ear flops a little; the ear pink is scribbled past its edges. -->
+  <path fill="#ff8290" stroke="#172663" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m89 31 22 19-21 11q-4-13-1-30Zm101 15 20-13 4 20Z"/>
+  <path fill="none" stroke="#f45f79" stroke-width="3" stroke-linecap="round" d="m91 41 12 10m-10-2 11 7m96-7 13-12m-9 17 10-8"/>
+
+  <!-- Tufts, brows, and a deliberately wonky, friendly face. -->
+  <path fill="none" stroke="#172663" stroke-width="4" stroke-linecap="round" d="m132 52 4 7m13-10 1 9m15-7-3 7"/>
+  <g id="eyes" fill="#172663">
+    <path fill="#fffdf1" stroke="#172663" stroke-width="4" d="M97 85q-2-17 17-21 14-2 20 10 9 15-4 25-15 12-28-1-6-6-5-13Zm67-4q2-16 14-17 14-3 19 9 7 15-5 22-16 9-24-2-4-4-4-12Z"/>
+    <circle cx="122" cy="85" r="7.5"/><circle cx="181" cy="79" r="6.5"/>
+    <g fill="#fffdf1"><circle cx="124" cy="82" r="2"/><circle cx="183" cy="77" r="1.6"/></g>
+  </g>
+  <g fill="#ff7f88" opacity=".9">
+    <path d="M91 108q9-8 19-2 7 6-1 10-10 4-18-2-4-3 0-6Z"/>
+    <path d="M190 106q10-7 19 0 5 5-2 9-10 4-17-2-4-3 0-7Z"/>
+  </g>
+  <path fill="#172663" d="M145 99q6-3 11 1l-5 6q-5-2-6-7Z"/>
+  <path fill="#ff8290" stroke="#172663" stroke-width="3" d="M151 115q10 24 20 7 2-6-3-14Z"/>
+  <path fill="none" stroke="#172663" stroke-width="3.5" stroke-linecap="round" d="M151 105v9m-21-3q10 13 41-5m-11 7 3 6M85 99q-14-5-23-2m24 11q-13 2-20 9m141-19q13-6 24-3m-25 13q12 1 20 8"/>
+
+  <!-- Little paws peek over the waiting title. -->
+  <path fill="#fff8e8" stroke="#172663" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M77 145q-1-19 17-20 18-2 21 13 3 17-15 19-18 2-22-12Zm106 0q-1-19 17-20 18-1 21 14 2 17-16 18-18 1-22-12Z"/>
+  <path fill="none" stroke="#172663" stroke-width="2.5" stroke-linecap="round" d="M91 155q1-6 0-10m12 10q1-6 0-10m95 9q1-6 0-10m12 10q1-6 0-10"/>
+</svg>

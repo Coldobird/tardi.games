@@ -3,6 +3,30 @@ import { assetUrl } from './asset-url.js'
 // Selected paper treatments. Decorative layers own the cuts so text and
 // interactive controls remain intact, including the overlapping card title.
 export var PAPER_UI_STYLES = `
+  .broken-picture-phone-connecting {
+    margin: auto; width: 100%; text-align: center; color: #172663;
+    font: 400 clamp(18px, 5vw, 24px)/1.25 "Lilita One", sans-serif;
+  }
+  .broken-picture-phone-connecting img { width: min(85%, 360px); margin: auto; }
+  .broken-picture-phone-connecting p { margin: 1em 0; }
+  .broken-picture-phone-waiting {
+    margin: auto; width: 100%; max-width: 360px; text-align: center;
+    color: #172663; font-family: "Lilita One", sans-serif;
+  }
+  .broken-picture-phone-waiting img { display: block; margin: 0 auto; height: auto; }
+  .broken-picture-phone-waiting img:first-child { width: min(84%, 37vh); margin-bottom: 6vh; }
+  .broken-picture-phone-waiting img:last-of-type {
+    position: relative; z-index: 1; width: min(93%, 42vh); margin-bottom: max(-8%, -3.6vh);
+  }
+  .broken-picture-phone-waiting h1 {
+    margin: 0; padding: .85em .2em .65em; font-size: clamp(20px, 7.4vw, 32px);
+    font-weight: 400; line-height: 1.15; background: #ffbf37; color: #172663;
+    clip-path: polygon(0 5%, 34% 1%, 67% 4%, 100% 0, 98% 46%, 100% 94%, 59% 100%, 2% 95%);
+  }
+  .broken-picture-phone-waiting p {
+    margin: 1em auto 0; max-width: 23ch; font: 400 clamp(16px, 4.8vw, 20px)/1.35 "Lilita One", sans-serif;
+    text-wrap: balance;
+  }
   :root {
     font-size: clamp(12px, calc(6px + 1.2vmin), 24px);
     --paper-corners: polygon(18px 0, 48% 3px, calc(100% - 19px) 0,
@@ -14,7 +38,7 @@ export var PAPER_UI_STYLES = `
       68% 100%, 31% calc(100% - 3px), 3px 100%, 0 67%, 7px 59%, 0 56%);
     --grid-paper: linear-gradient(#48b9cd26 1px, transparent 1px),
       linear-gradient(90deg, #48b9cd26 1px, transparent 1px),
-      linear-gradient(#ffffffa8, #ffffffa8), url("assets/reference-origami-white-paper.jpg");
+      linear-gradient(#ffffffa8, #ffffffa8), url("assets/paper.svg");
   }
   body[data-picture-phone-style="origami-stage"] {
     background: #e7eee9;
@@ -46,11 +70,36 @@ export var PAPER_UI_STYLES = `
   }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-header {
     display: grid; grid-template-columns: auto minmax(0, 1fr);
-    align-items: start; gap: 12px; width: 100%; padding: 0; margin: 0;
+    align-items: center; gap: 12px; width: 100%; padding: 0; margin: 0;
     background: none; border: 0; box-shadow: none; clip-path: none;
   }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-header::after { display: none; }
-  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-brand { display: block; align-self: center; }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-brand {
+    display: block; align-self: center; justify-self: end; height: auto; transform: none;
+  }
+  .broken-picture-phone-header .broken-picture-phone-brand { width: min(100%, 124px); }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-hand [hidden] { display: none !important; }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-hand .broken-picture-phone-timer {
+    align-self: center; padding: .5em 0; border: none; border-radius: 0;
+    background: #df2158; clip-path: var(--paper-edge); transform: rotate(-3deg);
+  }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-hand[data-phase="writing"] > .broken-picture-phone-label {
+    align-self: center; width: 100%; max-width: 24ch; text-align: center; text-wrap: balance;
+    margin: clamp(8px, 6vh, 70px) 0 6px; color: #172663; font-size: clamp(21px, 6vw, 32px);
+    text-transform: none; letter-spacing: 0; line-height: 1.15;
+  }
+  .broken-picture-phone-hand[data-phase="writing"] > .broken-picture-phone-ruled-paper {
+    max-width: 540px; align-self: center;
+  }
+  .broken-picture-phone-ruled-paper:focus-within { outline: 3px dashed #00747d; outline-offset: 2px; }
+  .broken-picture-phone-sent-note {
+    margin: 0 auto 0 0; color: #086558; font: 400 16px/1.2 "Lilita One", sans-serif;
+  }
+  .broken-picture-phone-hand[data-phase="guessing"] .broken-picture-phone-sent-note { margin: 6px auto; }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-hand .broken-picture-phone-drawing-surface.broken-picture-phone-submitted {
+    grid-template-areas: "canvas"; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr);
+    align-content: center; justify-items: center; flex: 1 1 auto; min-height: 0;
+  }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-brand[hidden] { display: none; }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-logo {
     display: block; width: min(60vw, 300px); height: auto; object-fit: contain;
@@ -127,7 +176,7 @@ export var PAPER_UI_STYLES = `
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-panel-title::after {
     content: ""; display: block; position: absolute; inset: 5px; z-index: -1;
     width: auto; height: auto; margin: 0;
-    background: linear-gradient(#009eabc9,#008c96c9),url("assets/reference-origami-tissue.jpg");
+    background: linear-gradient(#009eabc9,#008c96c9),url("assets/paper.svg");
     background-size: auto, 220px; box-shadow: none; filter: none; transform: none;
     clip-path: polygon(2% 0,96% 2%,94% 27%,98% 7%,100% 13%,97% 100%,0 96%,0 58%,4% 51%,1% 49%);
   }
@@ -144,7 +193,7 @@ export var PAPER_UI_STYLES = `
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-prompt::before,
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-ruled-paper::before {
     content: ""; position: absolute; inset: 0; z-index: -2;
-    background: #ffbd3e url("assets/reference-origami-tissue.jpg");
+    background: #ffbd3e url("assets/paper.svg");
     background-blend-mode: multiply; background-size: 240px;
     clip-path: var(--paper-edge); pointer-events: none;
   }
@@ -172,13 +221,13 @@ export var PAPER_UI_STYLES = `
     position: relative; isolation: isolate; flex: none; padding: 10px 12px;
     width: 100%; min-height: 0; filter: drop-shadow(1px 2px 2px #17266325);
   }
-  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-ruled-paper-sent::before { opacity: .35; }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-ruled-paper-sent::before { background-color: #1fc7b1; }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-input {
     display: block; width: 100%; height: 8rem; min-height: 0; max-height: none;
     border: 0 !important; border-radius: 0; padding: 12px 14px;
     background-color: #fffef8 !important;
     background-image: repeating-linear-gradient(transparent 0 27px, #48b9cd45 27px 28px),
-      linear-gradient(#ffffffa8,#ffffffa8),url("assets/reference-origami-white-paper.jpg") !important;
+      linear-gradient(#ffffffa8,#ffffffa8),url("assets/paper.svg") !important;
     background-size: auto,cover,cover !important;
     background-position: 0 9px,center,center !important;
     color: #172663 !important; font-size: max(16px, 1.15rem); line-height: 28px;
@@ -196,13 +245,13 @@ export var PAPER_UI_STYLES = `
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-panel::before,
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-result-timeline::before {
     content: ""; position: absolute; inset: 0; z-index: -2;
-    background: #f5326c url("assets/reference-origami-tissue.jpg");
+    background: #f5326c url("assets/paper.svg");
     background-blend-mode: multiply; background-size: 350px; clip-path: var(--paper-corners);
   }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-panel::after,
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-result-timeline::after {
     content: ""; position: absolute; inset: 8px; z-index: -1;
-    background: #fffef8 url("assets/reference-origami-white-paper.jpg");
+    background: #fffef8 url("assets/paper.svg");
     background-size: cover; clip-path: var(--paper-corners);
   }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-panel-title {
@@ -279,7 +328,7 @@ export var PAPER_UI_STYLES = `
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-hand[data-viewport-layout="short"] .broken-picture-phone-drawing-surface { gap: 4px; }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-drawing-panel::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(#1fc7b1cf,#1fc7b1cf),url("assets/reference-origami-white-paper.jpg");
+    background: linear-gradient(#1fc7b1cf,#1fc7b1cf),url("assets/paper.svg");
     background-size: cover; clip-path: var(--paper-corners);
   }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-canvas-wrap {
@@ -294,12 +343,14 @@ export var PAPER_UI_STYLES = `
     flex: 0 0 auto; width: auto !important; max-width: 100%; min-width: 0;
     align-self: flex-end; justify-self: end; padding: 10px 22px;
     background-color: #0095a4;
-    background-image: url("assets/action-doodles.svg"),linear-gradient(#0095a4cc,#008796cc),url("assets/reference-origami-white-paper.jpg");
+    background-image: url("assets/action-doodles.svg"),linear-gradient(#0095a4cc,#008796cc),url("assets/paper.svg");
     background-size: 170px 100px,auto,cover; background-position: center;
     color: #fff; text-shadow: 0 1px 1px #006674; font-size: max(14px, 1.2rem);
   }
-  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-controls,
-  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-result-navigation {
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-button:focus-visible {
+    outline: 3px solid #172663; outline-offset: -6px;
+  }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-controls {
     display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px;
     width: 100%;
   }
@@ -310,7 +361,7 @@ export var PAPER_UI_STYLES = `
   }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-hand-results .broken-picture-phone-result { height: 100%; min-height: 0; padding-bottom: 12px; gap: 8px; }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-timeline-carousel {
-    display: flex; flex: 1 1 auto; min-height: 320px; width: 100%;
+    display: flex; flex: 1 1 auto; min-height: 0; width: 100%;
     margin-inline: 0; padding: 28px 22px 0; gap: 10px;
     overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
     scroll-padding-inline: 22px; scrollbar-width: none; overscroll-behavior-x: contain;
@@ -322,10 +373,34 @@ export var PAPER_UI_STYLES = `
     scroll-snap-align: center; scroll-snap-stop: always;
   }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-timeline-carousel .broken-picture-phone-result-entries {
-    padding: 22px 12px 0; gap: 24px; clip-path: var(--paper-corners);
+    padding: 30px 12px 18px; gap: 18px; clip-path: var(--paper-corners);
   }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-restart-button { margin-right: 22px; }
-  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-result-position { margin: 0; text-align: center; }
+  .broken-picture-phone-result-navigation {
+    flex: none; padding: 12px 22px 0; grid-template-columns: 44px 1fr 44px;
+  }
+  .broken-picture-phone-result-navigation-button {
+    width: 44px; height: 44px; padding: 0; border: 2px solid #172663; border-radius: 50%;
+    background: #ffbf37 url("assets/icons/arrow-right.svg") center / 28px no-repeat;
+    box-shadow: 0 3px #172663; cursor: pointer;
+  }
+  .broken-picture-phone-result-navigation-button:first-child { transform: scaleX(-1); }
+  .broken-picture-phone-result-navigation-button:disabled { opacity: .38; cursor: default; }
+  .broken-picture-phone-result-navigation-button:focus-visible { outline: 3px solid #008c96; outline-offset: 4px; }
+  .broken-picture-phone-result-navigation-button:active:enabled { background-color: #ffda83; box-shadow: none; }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-result-position {
+    margin: 0; text-align: center; font: 400 clamp(18px, 5.8vw, 26px)/1.15 "Lilita One", sans-serif !important;
+    color: #172663;
+  }
+  .broken-picture-phone-hand-results .broken-picture-phone-restart-button[hidden] { display: none !important; }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-result-entry { gap: 1px; }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-result-entry .broken-picture-phone-entry-label {
+    margin: 0; color: #172663 !important; font: 400 16px/1.1 "Lilita One", sans-serif !important;
+    letter-spacing: normal; text-transform: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .broken-picture-phone-timeline-carousel { scroll-behavior: smooth; }
+  }
   @media (max-width: 600px) {
     body[data-picture-phone-style="origami-stage"] .broken-picture-phone-hand {
       overflow-y: auto !important; padding: 22px !important;

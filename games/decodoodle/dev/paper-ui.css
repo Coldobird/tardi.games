@@ -23,7 +23,7 @@ body { margin: 0; }
   z-index: -1;
   background-color: var(--back);
   background-image: linear-gradient(130deg, #ffffff24, transparent 40%, #1726630a),
-    url('/assets/reference-origami-tissue.jpg');
+    url('/dev/reference-origami-tissue.jpg');
   background-blend-mode: normal, multiply;
   background-size: auto, 320px;
   clip-path: polygon(8px 3px, 36% 0, 72% 4px, calc(100% - 9px) 1px,
@@ -40,7 +40,7 @@ body { margin: 0; }
   border: 0;
   border-radius: 0;
   background-color: var(--face);
-  background-image: linear-gradient(#ffffffb8, #ffffffb8), url('/assets/reference-origami-white-paper.jpg');
+  background-image: linear-gradient(#ffffffb8, #ffffffb8), url('/dev/reference-origami-white-paper.jpg');
   background-size: cover;
   color: inherit;
   font: inherit;
@@ -50,11 +50,11 @@ body { margin: 0; }
 }
 .paper.teal { --back: #bde4df; --face: #06b5aa; color: white; }
 .paper.teal > .paper-face {
-  background-image: linear-gradient(#06b5aac9, #06a69ac9), url('/assets/reference-origami-tissue.jpg');
+  background-image: linear-gradient(#06b5aac9, #06a69ac9), url('/dev/reference-origami-tissue.jpg');
   text-shadow: 0 2px #007e7955;
 }
 .paper.coral { --back: #f7bdcb; --face: #f5326c; color: white; }
-.paper.coral > .paper-face { background-image: linear-gradient(#f5326cde,#f5326cde),url('/assets/reference-origami-tissue.jpg'); }
+.paper.coral > .paper-face { background-image: linear-gradient(#f5326cde,#f5326cde),url('/dev/reference-origami-tissue.jpg'); }
 .paper.green { --back: #bce59a; }
 .paper.aqua { --back: #1fc7b1; }
 .paper.navy { --back: #172663; }
@@ -63,7 +63,7 @@ body { margin: 0; }
   font-size: 18px;
   background-image: linear-gradient(#48b9cd26 1px, transparent 1px),
     linear-gradient(90deg, #48b9cd26 1px, transparent 1px),
-    linear-gradient(#ffffffa8, #ffffffa8), url('/assets/reference-origami-white-paper.jpg');
+    linear-gradient(#ffffffa8, #ffffffa8), url('/dev/reference-origami-white-paper.jpg');
   background-size: 20px 20px, 20px 20px, cover, cover;
 }
 .paper-caption { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #526078; }
@@ -75,7 +75,7 @@ body { margin: 0; }
   display: block; width: 100%; min-height: 128px; resize: vertical;
   line-height: 28px;
   background-image: repeating-linear-gradient(transparent 0 27px, #48b9cd45 27px 28px),
-    linear-gradient(#ffffffa8, #ffffffa8), url('/assets/reference-origami-white-paper.jpg');
+    linear-gradient(#ffffffa8, #ffffffa8), url('/dev/reference-origami-white-paper.jpg');
   background-size: auto, cover, cover;
   background-position: 0 10px, center, center;
 }
