@@ -388,7 +388,6 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     drawingPanel.className = 'broken-picture-phone-drawing-panel'
 
     sizeLabel.className = 'broken-picture-phone-size'
-    sizeLabel.textContent = 'Size'
     sizeInput.type = 'range'
     sizeInput.min = '4'
     sizeInput.max = '22'
@@ -431,6 +430,8 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     context.fillRect(0, 0, canvas.width, canvas.height)
     context.lineCap = 'round'
     context.lineJoin = 'round'
+    updateSwatches()
+    updateToolButtons()
     updateContextStyle()
 
     drawingView = {
@@ -485,6 +486,7 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
 
     sizeInput.oninput = function () {
       activeSize = parseInt(sizeInput.value, 10)
+      updateBrushPreview()
       updateContextStyle()
     }
 
@@ -561,13 +563,18 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
       var index
 
       for (index = 0; index < buttons.length; index += 1) {
-        buttons[index].className = buttons[index].getAttribute('data-color') === activeColor
+        var selected = buttons[index].getAttribute('data-color') === activeColor
+        buttons[index].setAttribute('aria-pressed', selected)
+        buttons[index].className = selected
           ? 'broken-picture-phone-swatch broken-picture-phone-swatch-active'
           : 'broken-picture-phone-swatch'
       }
     }
 
     function updateToolButtons() {
+      penButton.setAttribute('aria-pressed', activeTool === 'pen')
+      eraserButton.setAttribute('aria-pressed', activeTool === 'eraser')
+      bucketButton.setAttribute('aria-pressed', activeTool === 'bucket')
       penButton.className = activeTool === 'pen'
         ? 'broken-picture-phone-tool-button broken-picture-phone-tool-button-active'
         : 'broken-picture-phone-tool-button'
@@ -1232,6 +1239,17 @@ import { wrapRuledInput, frameDrawing } from './paper-elements.js'
     size = Math.max(1, Math.floor(Math.min(availableWidth, availableHeight)))
     drawingView.canvasWrap.style.width = size + 'px'
     drawingView.canvasWrap.style.height = size + 'px'
+    updateBrushPreview()
+  }
+
+  function updateBrushPreview() {
+    var input = drawingView.sizeInput
+    var canvas = drawingView.canvas
+    // Zoom is already cancelled by the drawing context's line width.
+    var diameter = Number(input.value) * canvas.clientWidth / canvas.width
+    var fraction = (input.value - input.min) / (input.max - input.min)
+    input.parentNode.style.setProperty('--brush-position', fraction * 100 + '%')
+    input.style.setProperty('--brush-diameter', diameter + 'px')
   }
 
   function handleWritingFocus() {

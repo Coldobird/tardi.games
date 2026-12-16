@@ -91,7 +91,6 @@ export var PAPER_UI_STYLES = `
   .broken-picture-phone-hand[data-phase="writing"] > .broken-picture-phone-ruled-paper {
     max-width: 540px; align-self: center;
   }
-  .broken-picture-phone-ruled-paper:focus-within { outline: 3px dashed #00747d; outline-offset: 2px; }
   .broken-picture-phone-sent-note {
     margin: 0 auto 0 0; color: #086558; font: 400 16px/1.2 "Lilita One", sans-serif;
   }
@@ -221,9 +220,18 @@ export var PAPER_UI_STYLES = `
     position: relative; isolation: isolate; flex: none; padding: 10px 12px;
     width: 100%; min-height: 0; filter: drop-shadow(1px 2px 2px #17266325);
   }
+  @media (hover: hover) {
+    body[data-picture-phone-style="origami-stage"] .broken-picture-phone-ruled-paper:has(textarea:enabled:hover) {
+      filter: drop-shadow(1px 4px 2px #17266355);
+    }
+  }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-ruled-paper:focus-within::before { background-color: #00818b; }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-ruled-paper-sent::before { background-color: #1fc7b1; }
+  @media (forced-colors: active) {
+    .broken-picture-phone-ruled-paper:focus-within { outline: 3px solid Highlight; outline-offset: 2px; }
+  }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-input {
-    display: block; width: 100%; height: 8rem; min-height: 0; max-height: none;
+    display: block; width: 100%; height: 8rem; min-height: 0; max-height: none; caret-color: #00747d;
     border: 0 !important; border-radius: 0; padding: 12px 14px;
     background-color: #fffef8 !important;
     background-image: repeating-linear-gradient(transparent 0 27px, #48b9cd45 27px 28px),
@@ -347,9 +355,78 @@ export var PAPER_UI_STYLES = `
     background-size: 170px 100px,auto,cover; background-position: center;
     color: #fff; text-shadow: 0 1px 1px #006674; font-size: max(14px, 1.2rem);
   }
-  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-button:focus-visible {
-    outline: 3px solid #172663; outline-offset: -6px;
+  @media (prefers-reduced-motion: no-preference) {
+    .broken-picture-phone-button, .broken-picture-phone-result-navigation-button {
+      transition: transform .14s, box-shadow .14s, filter .14s;
+    }
   }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-button:hover:enabled,
+  .broken-picture-phone-result-navigation-button:hover:enabled {
+    transform: translateY(-3px) scaleX(var(--arrow-direction, 1)); filter: brightness(1.05);
+    box-shadow: 0 6px #172663, 0 9px 12px #17266344;
+  }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-button:active:enabled,
+  .broken-picture-phone-result-navigation-button:active:enabled {
+    transform: translateY(2px) scaleX(var(--arrow-direction, 1)); filter: brightness(.94);
+    box-shadow: 0 1px #172663;
+  }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-tool-button,
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-swatch {
+    border: 2px solid #172663; border-radius: 4px 13px;
+    background-color: #fffef8; box-shadow: 3px 4px #172663;
+    transform: none; transition: transform .12s, box-shadow .12s;
+  }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-swatch {
+    border-radius: 3px; transform: rotate(-4deg); position: relative;
+  }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-tool-button-active,
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-swatch-active {
+    box-shadow: 0 0 0 2px white, 0 0 0 4px #172663;
+    transform: translateY(-1px);
+  }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-tool-button-active {
+    background-color: #ffc947; transform: rotate(-7deg);
+  }
+  .broken-picture-phone-swatch-active::after {
+    content: ""; position: absolute; inset: 0; margin: auto;
+    width: 6px; height: 12px; border: solid white; border-width: 0 3px 3px 0;
+    transform: translateY(-2px) rotate(45deg);
+    filter: drop-shadow(0 1px 1px #172663) drop-shadow(0 0 1px #172663);
+  }
+  @media (hover: hover) {
+    body[data-picture-phone-style="origami-stage"] .broken-picture-phone-tool-button:hover:enabled,
+    body[data-picture-phone-style="origami-stage"] .broken-picture-phone-swatch:hover:enabled {
+      transform: translateY(-3px); box-shadow: 0 5px #172663;
+    }
+  }
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-tool-button:active:enabled,
+  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-swatch:active:enabled {
+    transform: translateY(2px); box-shadow: 0 1px #172663;
+  }
+  .broken-picture-phone-size {
+    display: block; position: relative; padding: 0; height: 32px;
+  }
+  .broken-picture-phone-size::before {
+    content: ""; position: absolute; inset: 6px 16px;
+    background: linear-gradient(to right, #172663 var(--brush-position), #fffef8 var(--brush-position));
+    border-radius: 4px 10px 10px 4px; clip-path: polygon(0 44%,100% 0,100% 100%,0 56%);
+  }
+  .broken-picture-phone-size input {
+    appearance: none; -webkit-appearance: none; position: relative;
+    margin: 0; padding: 0; border: none; height: 100%; width: 100%;
+    background: transparent; cursor: pointer;
+    --tip: radial-gradient(circle, #f5326c calc(var(--brush-diameter) / 2 - .25px),
+      white calc(var(--brush-diameter) / 2 + .25px) calc(var(--brush-diameter) / 2 + 2px),
+      transparent calc(var(--brush-diameter) / 2 + 2.5px));
+  }
+  .broken-picture-phone-size input::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 32px; height: 32px; background: var(--tip);
+  }
+  .broken-picture-phone-size input::-moz-range-thumb {
+    width: 32px; height: 32px; border: none; background: var(--tip);
+  }
+  .broken-picture-phone-size input:hover { filter: drop-shadow(0 2px 1px #17266366); }
+  .broken-picture-phone-size input:active { filter: drop-shadow(0 0 3px white); }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-controls {
     display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px;
     width: 100%;
@@ -367,7 +444,6 @@ export var PAPER_UI_STYLES = `
     scroll-padding-inline: 22px; scrollbar-width: none; overscroll-behavior-x: contain;
   }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-timeline-carousel::-webkit-scrollbar { display: none; }
-  body[data-picture-phone-style="origami-stage"] .broken-picture-phone-timeline-carousel:focus-visible { outline: 3px solid #0095a4; outline-offset: -3px; }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-timeline-carousel > .broken-picture-phone-result-timeline {
     flex: 0 0 100%; min-width: 0; height: 100%; margin: 0; padding: 8px !important;
     scroll-snap-align: center; scroll-snap-stop: always;
@@ -381,13 +457,11 @@ export var PAPER_UI_STYLES = `
   }
   .broken-picture-phone-result-navigation-button {
     width: 44px; height: 44px; padding: 0; border: 2px solid #172663; border-radius: 50%;
-    background: #ffbf37 url("assets/icons/arrow-right.svg") center / 28px no-repeat;
+    background: #ffbf37 url("assets/icons/arrow-right.svg") center / 20px no-repeat;
     box-shadow: 0 3px #172663; cursor: pointer;
   }
-  .broken-picture-phone-result-navigation-button:first-child { transform: scaleX(-1); }
+  .broken-picture-phone-result-navigation-button:first-child { --arrow-direction: -1; transform: scaleX(-1); }
   .broken-picture-phone-result-navigation-button:disabled { opacity: .38; cursor: default; }
-  .broken-picture-phone-result-navigation-button:focus-visible { outline: 3px solid #008c96; outline-offset: 4px; }
-  .broken-picture-phone-result-navigation-button:active:enabled { background-color: #ffda83; box-shadow: none; }
   body[data-picture-phone-style="origami-stage"] .broken-picture-phone-result-position {
     margin: 0; text-align: center; font: 400 clamp(18px, 5.8vw, 26px)/1.15 "Lilita One", sans-serif !important;
     color: #172663;

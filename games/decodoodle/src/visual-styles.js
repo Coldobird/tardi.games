@@ -173,13 +173,6 @@ export var PICTURE_PHONE_STYLES = FONT_FACE + `
     transform: translateY(-1px);
   }
 
-  .broken-picture-phone-button:focus-visible,
-  .broken-picture-phone-tool-button:focus-visible,
-  .broken-picture-phone-swatch:focus-visible {
-    outline: 4px solid var(--yellow);
-    outline-offset: 3px;
-  }
-
   .broken-picture-phone-button[disabled],
   .broken-picture-phone-tool-button[disabled] {
     cursor: default;
@@ -409,11 +402,6 @@ export var PICTURE_PHONE_STYLES = FONT_FACE + `
     stroke-width: 2;
   }
 
-  .broken-picture-phone-tool-button-active,
-  .broken-picture-phone-swatch-active {
-    outline: 3px solid var(--coral);
-    outline-offset: 1px;
-  }
 
   .broken-picture-phone-size {
     display: grid;
